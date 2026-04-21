@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PALM — Wear the stories you love</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     RESET & VARIABLES
+  ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:   #080808;
+    --off-black: #111111;
+    --white:   #F5F2EE;
+    --cream:   #E8E3DC;
+    --accent:  #D4FF00; /* electric lime — the brand pop */
+    --accent2: #FF3C2E;
+    --text-muted: rgba(245,242,238,0.45);
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body:    'DM Sans', sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ============================================================
+     CURSOR
+  ============================================================ */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s var(--ease), height 0.3s var(--ease), background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(245,242,238,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.18s var(--ease);
+  }
+  .cursor.hovering { width: 20px; height: 20px; }
+  .cursor-ring.hovering { width: 56px; height: 56px; border-color: var(--accent); }
+
+  /* ============================================================
+     SCROLLBAR
+  ============================================================ */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* ============================================================
+     NAVBAR
+  ============================================================ */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 2.5rem;
+    mix-blend-mode: difference;
+  }
+  nav::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.7), transparent);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.25s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 0.55rem 1.4rem;
+    border: 1px solid rgba(245,242,238,0.3);
+    border-radius: 2px;
+    color: var(--white);
+    text-decoration: none;
+    transition: all 0.3s var(--ease);
+  }
+  .nav-cta:hover {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+  }
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px; height: 1.5px;
+    background: var(--white);
+    transition: all 0.3s;
+  }
+
+  /* ============================================================
+     HERO
+  ============================================================ */
+  #hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 2.5rem 5rem;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(212,255,0,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 20% 80%, rgba(255,60,46,0.08) 0%, transparent 50%),
+      var(--black);
+  }
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Floating tees */
+  .hero-tees {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 55%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .tee-stack {
+    position: relative;
+    width: 340px;
+    height: 420px;
+  }
+  .tee-card {
+    position: absolute;
+    width: 260px;
+    height: 300px;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.7);
+  }
+  .tee-card:nth-child(1) { top: 10px; left: 40px; transform: rotate(-6deg); z-index: 1; }
+  .tee-card:nth-child(2) { top: 40px; left: 0; transform: rotate(3deg); z-index: 2; }
+  .tee-card:nth-child(3) { top: 20px; left: 60px; transform: rotate(1deg); z-index: 3; }
+
+  .tee-visual {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    position: relative;
+    overflow: hidden;
+  }
+  .tee-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.2);
+  }
+  .tee-v1 { background: linear-gradient(135deg, #0d1a0d 0%, #1a3a1a 50%, #0a260a 100%); }
+  .tee-v2 { background: linear-gradient(135deg, #0a0014 0%, #1a0033 50%, #0d0028 100%); }
+  .tee-v3 { background: linear-gradient(135deg, #111 0%, #1c1c1c 50%, #0a0a0a 100%); }
+
+  .tee-graphic {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .tee-glyph {
+    font-size: 5rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .tee-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    opacity: 0.6;
+    font-family: var(--font-body);
+    font-weight: 300;
+  }
+  .v1-glyph { color: #8ffa3c; text-shadow: 0 0 40px rgba(143,250,60,0.4); }
+  .v2-glyph { color: #bf80ff; text-shadow: 0 0 40px rgba(191,128,255,0.5); }
+  .v3-glyph { color: #e0e0e0; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+
+  /* floating animation */
+  .tee-card:nth-child(3) { animation: float 6s ease-in-out infinite; }
+  .tee-card:nth-child(2) { animation: float 8s ease-in-out infinite 1s; }
+  .tee-card:nth-child(1) { animation: float 7s ease-in-out infinite 0.5s; }
+  @keyframes float {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50% { transform: rotate(-6deg) translateY(-12px); }
+  }
+  .tee-card:nth-child(2) { animation-name: float2; }
+  @keyframes float2 {
+    0%, 100% { transform: rotate(3deg) translateY(0); }
+    50% { transform: rotate(3deg) translateY(-8px); }
+  }
+  .tee-card:nth-child(3) { animation-name: float3; }
+  @keyframes float3 {
+    0%, 100% { transform: rotate(1deg) translateY(0); }
+    50% { transform: rotate(1deg) translateY(-15px); }
+  }
+
+  /* Hero copy */
+  .hero-content { position: relative; z-index: 10; max-width: 600px; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+  }
+  .hero-badge::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+  .hero-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 10vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 0.1em;
+  }
+  .hero-h1 .accent-word { color: var(--accent); }
+  .hero-sub {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    margin: 1.2rem 0 2.5rem;
+    max-width: 360px;
+    line-height: 1.7;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--accent);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 2px;
+    cursor: none;
+    transition: all 0.3s var(--ease);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.12);
+    transform: translateX(-101%);
+    transition: transform 0.3s var(--ease);
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary svg { transition: transform 0.3s var(--ease); }
+  .btn-primary:hover svg { transform: translateX(4px); }
+
+  .btn-ghost {
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.25s;
+  }
+  .btn-ghost:hover { color: var(--white); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    writing-mode: vertical-rl;
+    opacity: 0;
+    animation: fadeIn 1s var(--ease) 1.5s forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .hero-scroll::before {
+    content: '';
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, transparent, var(--text-muted));
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* hero entrance */
+  .hero-badge, .hero-h1, .hero-sub, .hero-actions {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: slideUp 0.9s var(--ease) forwards;
+  }
+  .hero-badge  { animation-delay: 0.2s; }
+  .hero-h1     { animation-delay: 0.4s; }
+  .hero-sub    { animation-delay: 0.6s; }
+  .hero-actions{ animation-delay: 0.8s; }
+  @keyframes slideUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============================================================
+     SECTION SHARED
+  ============================================================ */
+  section { padding: 7rem 2.5rem; }
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 30px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 1rem;
+  }
+  .section-sub {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 400px;
+    line-height: 1.7;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4rem;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .section-header-left {}
+  .view-all {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    transition: color 0.25s;
+  }
+  .view-all:hover { color: var(--white); }
+
+  /* ============================================================
+     TICKER
+  ============================================================ */
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid rgba(245,242,238,0.08);
+    border-bottom: 1px solid rgba(245,242,238,0.08);
+    padding: 1rem 0;
+    background: var(--off-black);
+  }
+  .ticker {
+    display: flex;
+    gap: 0;
+    white-space: nowrap;
+    animation: ticker 20s linear infinite;
+  }
+  .ticker-inner {
+    display: flex;
+    gap: 0;
+  }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .ticker-item {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .ticker-item::after {
+    content: '◆';
+    font-size: 0.4rem;
+    color: var(--accent);
+  }
+
+  /* ============================================================
+     COLLECTIONS
+  ============================================================ */
+  #collections { background: var(--black); padding-bottom: 5rem; }
+
+  /* ---- Limited Edition global banner ---- */
+  .limited-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: linear-gradient(90deg, rgba(212,255,0,0.08), rgba(212,255,0,0.15), rgba(212,255,0,0.08));
+    border: 1px solid rgba(212,255,0,0.25);
+    border-radius: 2px;
+    padding: 0.85rem 2rem;
+    margin-bottom: 3rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .limited-banner::before,
+  .limited-banner::after {
+    content: '◆';
+    font-size: 0.4rem;
+    opacity: 0.6;
+  }
+  .limited-pulse {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(212,255,0,0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(212,255,0,0); }
+  }
+
+  /* ---- Main grid ---- */
+  .collections-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5px;
+  }
+
+  /* Heisenberg spans full width */
+  .coll-featured { grid-column: span 2; }
+
+  .coll-item {
+    position: relative;
+    height: 480px;
+    overflow: hidden;
+    cursor: none;
+  }
+  .coll-featured { height: 560px; }
+
+  .coll-bg {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.7s var(--ease);
+  }
+  .coll-item:hover .coll-bg { transform: scale(1.04); }
+
+  /* ---- Collection limited badge ---- */
+  .coll-limited {
+    position: absolute;
+    top: 1.2rem;
+    left: 1.2rem;
+    background: rgba(8,8,8,0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(212,255,0,0.4);
+    color: var(--accent);
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .coll-limited::before {
+    content: '';
+    width: 5px; height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  /* ---- Heisenberg sub-seasons tabs ---- */
+  .heis-seasons {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    display: flex;
+    gap: 0.4rem;
+    z-index: 10;
+  }
+  .heis-tab {
+    width: 32px; height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    background: rgba(8,8,8,0.7);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(143,250,60,0.2);
+    color: rgba(143,250,60,0.5);
+    border-radius: 2px;
+    cursor: none;
+    transition: all 0.25s;
+  }
+  .heis-tab.active,
+  .heis-tab:hover {
+    background: rgba(143,250,60,0.15);
+    border-color: rgba(143,250,60,0.7);
+    color: #8ffa3c;
+  }
+
+  /* Heisenberg season panels */
+  .heis-panel {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+    pointer-events: none;
+  }
+  .heis-panel.active { opacity: 1; pointer-events: all; }
+
+  .hp1 { background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(50,120,30,0.25) 0%, transparent 65%), linear-gradient(160deg, #050d05 0%, #0d1f0a 40%, #071207 100%); }
+  .hp2 { background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(80,160,40,0.3) 0%, transparent 65%), linear-gradient(160deg, #071007 0%, #102810 40%, #050f05 100%); }
+  .hp3 { background: radial-gradient(ellipse 60% 60% at 40% 60%, rgba(40,100,20,0.3) 0%, transparent 65%), linear-gradient(160deg, #080f08 0%, #142314 40%, #060d06 100%); }
+  .hp4 { background: radial-gradient(ellipse 50% 50% at 60% 40%, rgba(120,60,10,0.25) 0%, transparent 60%), linear-gradient(160deg, #0d0800 0%, #221400 40%, #120900 100%); }
+  .hp5 { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(180,30,30,0.2) 0%, transparent 60%), linear-gradient(160deg, #0f0303 0%, #280808 40%, #0a0202 100%); }
+
+  /* BCS */
+  .bg-bcs {
+    background: radial-gradient(ellipse 50% 50% at 30% 60%, rgba(180,140,0,0.2) 0%, transparent 60%),
+      linear-gradient(160deg, #0c0a00 0%, #1e1800 40%, #100e00 100%);
+  }
+  .bg-bcs::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(200,160,0,0.015) 40px, rgba(200,160,0,0.015) 41px);
+  }
+
+  /* Nolan */
+  .bg-nolan {
+    background: linear-gradient(160deg, #0a0a0a 0%, #161616 50%, #080808 100%);
+  }
+  .bg-nolan::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-conic-gradient(rgba(255,255,255,0.015) 0deg 90deg, transparent 90deg 180deg) 0 0 / 40px 40px;
+  }
+
+  /* Tarantino */
+  .bg-tarantino {
+    background: radial-gradient(ellipse 50% 60% at 50% 40%, rgba(180,0,0,0.2) 0%, transparent 60%),
+      linear-gradient(160deg, #0f0000 0%, #250000 40%, #0a0000 100%);
+  }
+  .bg-tarantino::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg, transparent, transparent 30px,
+      rgba(200,0,0,0.02) 30px, rgba(200,0,0,0.02) 31px
+    );
+  }
+
+  /* Collection Backgrounds (kept for heisenberg grid bg) */
+  .bg-heisenberg {
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(50,120,30,0.25) 0%, transparent 65%),
+      linear-gradient(160deg, #050d05 0%, #0d1f0a 40%, #071207 100%);
+  }
+
+  .coll-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.15) 55%, transparent 100%);
+    transition: background 0.5s var(--ease);
+    z-index: 2;
+  }
+  .coll-item:hover .coll-overlay {
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.1) 100%);
+  }
+
+  .coll-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2.5rem;
+    z-index: 3;
+  }
+  .coll-season {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-weight: 500;
+    opacity: 0.5;
+    margin-bottom: 0.4rem;
+    transition: opacity 0.3s;
+  }
+  .coll-item:hover .coll-season { opacity: 0.8; }
+
+  .coll-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+    transition: letter-spacing 0.4s var(--ease);
+  }
+  .coll-featured .coll-title { font-size: clamp(2.8rem, 5vw, 4.5rem); }
+  .coll-item:hover .coll-title { letter-spacing: 0.07em; }
+
+  .coll-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 320px;
+    height: 0;
+    overflow: hidden;
+    transition: height 0.4s var(--ease), opacity 0.4s;
+    opacity: 0;
+  }
+  .coll-item:hover .coll-desc { height: 3.5rem; opacity: 1; }
+
+  /* Season info for Heisenberg (appears on tab switch) */
+  .heis-season-info {
+    font-size: 0.75rem;
+    color: rgba(143,250,60,0.7);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3rem;
+    transition: all 0.3s;
+  }
+
+  .coll-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-top: 1.2rem;
+    transform: translateY(12px);
+    opacity: 0;
+    transition: all 0.4s var(--ease) 0.05s;
+    text-decoration: none;
+    color: var(--accent);
+  }
+  .coll-item:hover .coll-cta { opacity: 1; transform: translateY(0); }
+  .coll-cta-arrow { transition: transform 0.3s var(--ease); }
+  .coll-item:hover .coll-cta-arrow { transform: translateX(4px); }
+
+  /* Collection decorative icons */
+  .coll-deco {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    opacity: 0.05;
+    transition: opacity 0.5s, transform 0.7s var(--ease);
+    pointer-events: none;
+    line-height: 1;
+    text-align: center;
+    z-index: 1;
+  }
+  .coll-item:hover .coll-deco { opacity: 0.09; transform: translate(-50%, -50%) scale(1.05); }
+  .deco-heisenberg { font-size: 22rem; color: #8ffa3c; }
+  .deco-bcs        { font-size: 16rem; color: #c8a800; }
+  .deco-nolan      { font-size: 16rem; color: #e0e0e0; }
+  .deco-tarantino  { font-size: 16rem; color: #cc0000; }
+
+  /* ============================================================
+     PRODUCTS
+  ============================================================ */
+  #products { background: var(--off-black); }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .product-card {
+    cursor: none;
+    group: true;
+  }
+  .product-img-wrap {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    border-radius: 3px;
+    margin-bottom: 1rem;
+    background: var(--black);
+  }
+  .product-img {
+    width: 100%; height: 100%;
+    transition: transform 0.6s var(--ease);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .product-card:hover .product-img { transform: scale(1.05); }
+
+  /* Product mockup visuals */
+  .p-visual {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    position: relative;
+    overflow: hidden;
+  }
+  .p-v1 { background: linear-gradient(145deg, #0a150a, #152a10); }
+  .p-v2 { background: linear-gradient(145deg, #0d0020, #1a0040); }
+  .p-v3 { background: linear-gradient(145deg, #0f0f0f, #1a1a1a); }
+  .p-v4 { background: linear-gradient(145deg, #00080e, #001828); }
+
+  .p-tshirt {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .p-icon { font-size: 5rem; line-height: 1; }
+  .p-text {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 0.6rem;
+    opacity: 0.5;
+    font-family: var(--font-body);
+  }
+  .p1-icon { color: #8ffa3c; text-shadow: 0 0 30px rgba(143,250,60,0.35); }
+  .p2-icon { color: #bf80ff; text-shadow: 0 0 30px rgba(191,128,255,0.4); }
+  .p3-icon { color: #d4d4d4; }
+  .p4-icon { color: #00c8e8; text-shadow: 0 0 30px rgba(0,200,232,0.3); }
+
+  .product-tag {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: rgba(8,8,8,0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(245,242,238,0.1);
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    color: var(--text-muted);
+  }
+  .tag-new { border-color: var(--accent); color: var(--accent); }
+  .tag-lim { border-color: var(--accent2); color: var(--accent2); }
+
+  .product-quick {
+    position: absolute;
+    bottom: 1rem; left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    opacity: 0;
+    transition: all 0.35s var(--ease);
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(245,242,238,0.15);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 0.6rem 1.4rem;
+    border-radius: 2px;
+    color: var(--white);
+    cursor: none;
+    white-space: nowrap;
+  }
+  .product-card:hover .product-quick {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .product-info { padding: 0 0.2rem; }
+  .product-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  .product-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.6rem;
+  }
+  .product-price {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+  .price-old {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-decoration: line-through;
+    margin-left: 0.5rem;
+    font-weight: 300;
+  }
+
+  /* ============================================================
+     BRAND STORY
+  ============================================================ */
+  #about {
+    background: var(--black);
+    padding: 8rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  #about::before {
+    content: 'PALM';
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 28vw;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(245,242,238,0.03);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .about-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  .about-quote {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .about-quote em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .about-text {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+  .about-text p + p { margin-top: 1.2rem; }
+  .about-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid rgba(245,242,238,0.08);
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    color: var(--white);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+    font-weight: 300;
+  }
+
+  /* ============================================================
+     NEWSLETTER STRIP
+  ============================================================ */
+  .newsletter {
+    background: var(--accent);
+    padding: 3.5rem 2.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .newsletter-copy {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--black);
+    line-height: 1;
+  }
+  .newsletter-form {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    max-width: 400px;
+  }
+  .newsletter-input {
+    flex: 1;
+    background: rgba(0,0,0,0.12);
+    border: none;
+    border-bottom: 2px solid rgba(0,0,0,0.3);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    padding: 0.9rem 1rem;
+    outline: none;
+    font-weight: 400;
+    border-radius: 2px 0 0 2px;
+  }
+  .newsletter-input::placeholder { color: rgba(0,0,0,0.4); }
+  .newsletter-btn {
+    background: var(--black);
+    color: var(--accent);
+    border: none;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.9rem 1.5rem;
+    cursor: none;
+    border-radius: 0 2px 2px 0;
+    transition: background 0.3s;
+  }
+  .newsletter-btn:hover { background: #111; }
+
+  /* ============================================================
+     FOOTER
+  ============================================================ */
+  footer {
+    background: var(--off-black);
+    padding: 5rem 2.5rem 2rem;
+    border-top: 1px solid rgba(245,242,238,0.06);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 4rem;
+  }
+  .footer-brand .footer-logo {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+    display: block;
+    text-decoration: none;
+    margin-bottom: 1rem;
+  }
+  .footer-tagline {
+    font-size: 0.82rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 240px;
+    margin-bottom: 1.5rem;
+  }
+  .social-links {
+    display: flex;
+    gap: 0.8rem;
+  }
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(245,242,238,0.1);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    transition: all 0.25s;
+  }
+  .social-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(212,255,0,0.05);
+  }
+  .footer-col-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 1.3rem;
+  }
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 300;
+    transition: color 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid rgba(245,242,238,0.06);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .footer-copy {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+  .footer-copy span { color: var(--accent); }
+  .footer-legal {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .footer-legal a {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-legal a:hover { color: var(--white); }
+
+  /* ============================================================
+     SCROLL REVEAL
+  ============================================================ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ============================================================
+     MOBILE MENU
+  ============================================================ */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    transform: translateX(100%);
+    transition: transform 0.5s var(--ease);
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu a {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--accent); }
+  .mobile-close {
+    position: absolute;
+    top: 1.5rem; right: 2rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--text-muted);
+    cursor: none;
+    background: none;
+    border: none;
+    color: var(--white);
+  }
+
+  /* ============================================================
+     RESPONSIVE
+  ============================================================ */
+  @media (max-width: 1024px) {
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+    nav { padding: 1.2rem 1.5rem; mix-blend-mode: normal; background: rgba(8,8,8,0.8); backdrop-filter: blur(10px); }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    #hero { padding: 0 1.5rem 4rem; }
+    .hero-tees { width: 100%; opacity: 0.25; }
+    section { padding: 4rem 1.5rem; }
+    .collections-grid { grid-template-columns: 1fr; }
+    .coll-item { height: 300px; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .about-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    footer { padding: 3rem 1.5rem 2rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .newsletter { gap: 1.5rem; padding: 3rem 1.5rem; }
+  }
+  @media (max-width: 480px) {
+    .products-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .about-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#hero">Inicio</a>
+  <a href="#collections">Colecciones</a>
+  <a href="#products">Tienda</a>
+  <a href="#about">Nosotros</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">PALM</a>
+  <ul class="nav-links">
+    <li><a href="#collections">Colecciones</a></li>
+    <li><a href="#products">Tienda</a></li>
+    <li><a href="#about">Nosotros</a></li>
+  </ul>
+  <a href="#products" class="nav-cta">Shop Now</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+
+  <div class="hero-tees" aria-hidden="true">
+    <div class="tee-stack">
+      <div class="tee-card">
+        <div class="tee-visual tee-v1">
+          <div class="tee-graphic">
+            <div class="tee-glyph v1-glyph">Ⅷ</div>
+            <div class="tee-label">Heisenberg Era</div>
+          </div>
+        </div>
+      </div>
+      <div class="tee-card">
+        <div class="tee-visual tee-v2">
+          <div class="tee-graphic">
+            <div class="tee-glyph v2-glyph">東</div>
+            <div class="tee-label">Neo Tokyo</div>
+          </div>
+        </div>
+      </div>
+      <div class="tee-card">
+        <div class="tee-visual tee-v3">
+          <div class="tee-graphic">
+            <div class="tee-glyph v3-glyph">∞</div>
+            <div class="tee-label">Mind Bender</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">Nueva Temporada 2025</div>
+    <h1 class="hero-h1">
+      Wear<br>
+      the <span class="accent-word">stories</span><br>
+      you love
+    </h1>
+    <p class="hero-sub">Camisetas premium para los que viven en sus referencias. Cultura pop hecha identidad.</p>
+    <div class="hero-actions">
+      <a href="#collections" class="btn-primary">
+        Explorar colección
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <a href="#about" class="btn-ghost">
+        Nuestra historia
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true">Scroll</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span class="ticker-item">Premium Streetwear</span>
+      <span class="ticker-item">Pop Culture References</span>
+      <span class="ticker-item">Limited Drops</span>
+      <span class="ticker-item">Wear Your Story</span>
+      <span class="ticker-item">Unisex Sizing</span>
+      <span class="ticker-item">100% Cotton</span>
+      <span class="ticker-item">PALM Studio</span>
+      <span class="ticker-item">Worldwide Shipping</span>
+    </div>
+    <div class="ticker-inner" aria-hidden="true">
+      <span class="ticker-item">Premium Streetwear</span>
+      <span class="ticker-item">Pop Culture References</span>
+      <span class="ticker-item">Limited Drops</span>
+      <span class="ticker-item">Wear Your Story</span>
+      <span class="ticker-item">Unisex Sizing</span>
+      <span class="ticker-item">100% Cotton</span>
+      <span class="ticker-item">PALM Studio</span>
+      <span class="ticker-item">Worldwide Shipping</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     COLLECTIONS
+============================================================ -->
+<section id="collections">
+  <div class="section-header reveal">
+    <div class="section-header-left">
+      <div class="section-label">Colecciones</div>
+      <h2 class="section-title">Mundos en<br>una camiseta</h2>
+    </div>
+    <a href="#" class="view-all">
+      Ver todas
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Limited Edition Banner -->
+  <div class="limited-banner reveal">
+    <div class="limited-pulse"></div>
+    Todas las colecciones son Edición Limitada — Unidades Agotadas No Se Reponen
+  </div>
+
+  <div class="collections-grid reveal">
+
+    <!-- ========== HEISENBERG ERA (featured full width + 5 seasons) ========== -->
+    <div class="coll-item coll-featured" id="heisenberg-card">
+      <!-- Season panels -->
+      <div class="heis-panel active hp1" id="hp1"></div>
+      <div class="heis-panel hp2" id="hp2"></div>
+      <div class="heis-panel hp3" id="hp3"></div>
+      <div class="heis-panel hp4" id="hp4"></div>
+      <div class="heis-panel hp5" id="hp5"></div>
+
+      <!-- Season tabs -->
+      <div class="heis-seasons">
+        <button class="heis-tab active" data-season="1" onclick="switchSeason(1)" title="Temporada 1">T1</button>
+        <button class="heis-tab" data-season="2" onclick="switchSeason(2)" title="Temporada 2">T2</button>
+        <button class="heis-tab" data-season="3" onclick="switchSeason(3)" title="Temporada 3">T3</button>
+        <button class="heis-tab" data-season="4" onclick="switchSeason(4)" title="Temporada 4">T4</button>
+        <button class="heis-tab" data-season="5" onclick="switchSeason(5)" title="Temporada 5">T5</button>
+      </div>
+
+      <div class="coll-deco deco-heisenberg">Ⅷ</div>
+      <div class="coll-overlay"></div>
+      <div class="coll-limited">⬡ Edición Limitada</div>
+      <div class="coll-content">
+        <div class="heis-season-info" id="heis-season-label">Temporada 1 — "El maestro de química"</div>
+        <span class="coll-season">Breaking Bad Universe · 5 Temporadas</span>
+        <h3 class="coll-title" id="heis-title">Heisenberg<br>Era</h3>
+        <p class="coll-desc" id="heis-desc">Yo soy el que toca. Cada temporada, un capítulo de transformación. Verde oscuro, líneas duras, química pura.</p>
+        <a href="#" class="coll-cta">
+          Explorar colección
+          <svg class="coll-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ========== BETTER CALL SAUL ========== -->
+    <div class="coll-item">
+      <div class="coll-bg bg-bcs"></div>
+      <div class="coll-deco deco-bcs">§</div>
+      <div class="coll-overlay"></div>
+      <div class="coll-limited">⬡ Edición Limitada</div>
+      <div class="coll-content">
+        <span class="coll-season">Spinoff — Abogado al límite</span>
+        <h3 class="coll-title">Better<br>Call Saul</h3>
+        <p class="coll-desc">¿Es lo que es o lo que aparenta? Dorado oxidado, negro legal, la doble vida hecha ropa.</p>
+        <a href="#" class="coll-cta">
+          Explorar
+          <svg class="coll-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ========== NOLAN UNIVERSE ========== -->
+    <div class="coll-item">
+      <div class="coll-bg bg-nolan"></div>
+      <div class="coll-deco deco-nolan">∞</div>
+      <div class="coll-overlay"></div>
+      <div class="coll-limited">⬡ Edición Limitada</div>
+      <div class="coll-content">
+        <span class="coll-season">Director Universe — Inception · Interstellar · Oppenheimer</span>
+        <h3 class="coll-title">Nolan<br>Universe</h3>
+        <p class="coll-desc">El tiempo no es lineal. La realidad es una capa. Gris, negro, silencio y dudas que no se responden.</p>
+        <a href="#" class="coll-cta">
+          Explorar
+          <svg class="coll-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ========== BLOODY TARANTINO ========== -->
+    <div class="coll-item">
+      <div class="coll-bg bg-tarantino"></div>
+      <div class="coll-deco deco-tarantino">✦</div>
+      <div class="coll-overlay"></div>
+      <div class="coll-limited" style="border-color: rgba(200,0,0,0.5); color: #ff4444;">⬡ Edición Limitada</div>
+      <div class="coll-content">
+        <span class="coll-season">Director Universe — Pulp Fiction · Kill Bill · Reservoir Dogs</span>
+        <h3 class="coll-title">Bloody<br>Tarantino</h3>
+        <p class="coll-desc">Violencia estética, diálogos eternos, personajes que nunca olvidarás. Rojo sangre, negro absoluto.</p>
+        <a href="#" class="coll-cta" style="color: #ff4444;">
+          Explorar
+          <svg class="coll-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     PRODUCTS
+============================================================ -->
+<section id="products">
+  <div class="section-header reveal">
+    <div class="section-header-left">
+      <div class="section-label">Productos</div>
+      <h2 class="section-title">Drops<br>destacados</h2>
+    </div>
+    <a href="#" class="view-all">
+      Ver todos
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8H13M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="products-grid">
+
+    <!-- Producto 1 -->
+    <div class="product-card reveal reveal-delay-1">
+      <div class="product-img-wrap">
+        <div class="product-img">
+          <div class="p-visual p-v1">
+            <div class="p-tshirt">
+              <div class="p-icon p1-icon">Ⅷ</div>
+              <div class="p-text">Heisenberg Era</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-tag tag-new">New</div>
+        <div class="product-quick">Agregar al carrito</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Say My Name</div>
+        <div class="product-sub">Heisenberg Era · Unisex</div>
+        <div class="product-price">$54.00</div>
+      </div>
+    </div>
+
+    <!-- Producto 2 -->
+    <div class="product-card reveal reveal-delay-2">
+      <div class="product-img-wrap">
+        <div class="product-img">
+          <div class="p-visual p-v2">
+            <div class="p-tshirt">
+              <div class="p-icon p2-icon">東</div>
+              <div class="p-text">Neo Tokyo</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-tag tag-lim">Limited</div>
+        <div class="product-quick">Agregar al carrito</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Ghost Protocol</div>
+        <div class="product-sub">Neo Tokyo · Unisex</div>
+        <div class="product-price">$58.00 <span class="price-old">$72.00</span></div>
+      </div>
+    </div>
+
+    <!-- Producto 3 -->
+    <div class="product-card reveal reveal-delay-3">
+      <div class="product-img-wrap">
+        <div class="product-img">
+          <div class="p-visual p-v3">
+            <div class="p-tshirt">
+              <div class="p-icon p3-icon">∞</div>
+              <div class="p-text">Mind Bender</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-tag">Drop 01</div>
+        <div class="product-quick">Agregar al carrito</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">No Time Line</div>
+        <div class="product-sub">Mind Bender · Unisex</div>
+        <div class="product-price">$52.00</div>
+      </div>
+    </div>
+
+    <!-- Producto 4 -->
+    <div class="product-card reveal reveal-delay-4">
+      <div class="product-img-wrap">
+        <div class="product-img">
+          <div class="p-visual p-v4">
+            <div class="p-tshirt">
+              <div class="p-icon p4-icon">◎</div>
+              <div class="p-text">Deep Worlds</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-tag tag-new">New</div>
+        <div class="product-quick">Agregar al carrito</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Pandora Signal</div>
+        <div class="product-sub">Deep Worlds · Unisex</div>
+        <div class="product-price">$56.00</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     ABOUT
+============================================================ -->
+<section id="about">
+  <div class="about-inner">
+    <div class="reveal">
+      <div class="section-label" style="margin-bottom: 1.5rem;">Sobre PALM</div>
+      <blockquote class="about-quote">
+        La ropa no es<br>
+        solo ropa.<br>
+        Es <em>identidad,</em><br>
+        referencias<br>
+        y cultura.
+      </blockquote>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="about-text">
+        <p>PALM nació de una obsesión: que tu outfit pueda ser una conversación. Que alguien te vea en la calle y diga — "espera, eso es Breaking Bad."</p>
+        <p>No vendemos camisetas. Vendemos pertenencia a un universo. Cada diseño es una referencia cuidadosamente elegida, tratada con la estética de una marca que se toma en serio lo que usa.</p>
+        <p>Premium. Minimalista. Para quienes saben.</p>
+      </div>
+      <div class="about-stats">
+        <div>
+          <div class="stat-num">8</div>
+          <div class="stat-label">Colecciones</div>
+        </div>
+        <div>
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Cotton Premium</div>
+        </div>
+        <div>
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Referencias</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter reveal">
+  <div class="newsletter-copy">Entra al universe</div>
+  <form class="newsletter-form" onsubmit="handleNewsletter(event)">
+    <input class="newsletter-input" type="email" placeholder="tu@email.com" required>
+    <button class="newsletter-btn" type="submit">Suscribir</button>
+  </form>
+</div>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#hero" class="footer-logo">PALM</a>
+      <p class="footer-tagline">Cultura pop hecha identidad. Camisetas premium para los que viven en sus referencias.</p>
+      <div class="social-links">
+        <a href="#" class="social-link" aria-label="Instagram">IG</a>
+        <a href="#" class="social-link" aria-label="TikTok">TK</a>
+        <a href="#" class="social-link" aria-label="Twitter">X</a>
+        <a href="#" class="social-link" aria-label="Pinterest">PT</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Tienda</div>
+      <ul class="footer-links">
+        <li><a href="#">Todas las colecciones</a></li>
+        <li><a href="#">Nuevos drops</a></li>
+        <li><a href="#">Limited editions</a></li>
+        <li><a href="#">Accesorios</a></li>
+        <li><a href="#">Gift cards</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Soporte</div>
+      <ul class="footer-links">
+        <li><a href="#">Tallas & guía</a></li>
+        <li><a href="#">Envíos</a></li>
+        <li><a href="#">Devoluciones</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Universo PALM</div>
+      <ul class="footer-links">
+        <li><a href="#">Nuestra historia</a></li>
+        <li><a href="#">Proceso creativo</a></li>
+        <li><a href="#">Colaboraciones</a></li>
+        <li><a href="#">Press & media</a></li>
+        <li><a href="#">Afiliados</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 <span>PALM</span>. Todos los derechos reservados. Hecho con obsesión.</p>
+    <div class="footer-legal">
+      <a href="#">Privacidad</a>
+      <a href="#">Términos</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+  /* ---- Custom cursor ---- */
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mx = -100, my = -100, rx = -100, ry = -100;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+  });
+
+  (function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    cursorRing.style.left = rx + 'px';
+    cursorRing.style.top  = ry + 'px';
+    requestAnimationFrame(animateRing);
+  })();
+
+  const hoverEls = document.querySelectorAll('a, button, .coll-item, .product-card');
+  hoverEls.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.classList.add('hovering');
+      cursorRing.classList.add('hovering');
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.classList.remove('hovering');
+      cursorRing.classList.remove('hovering');
+    });
+  });
+
+  /* ---- Mobile menu ---- */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mobileClose = document.getElementById('mobileClose');
+
+  hamburger.addEventListener('click', () => mobileMenu.classList.add('open'));
+  mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  });
+
+  /* ---- Scroll reveal ---- */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  /* ---- Heisenberg season switcher ---- */
+  const seasons = {
+    1: { label: 'Temporada 1 — "El maestro de química"', desc: 'Yo era un hombre ordinario. Ahora soy el producto. Verde emergente, blanco de laboratorio, el inicio del fin.' },
+    2: { label: 'Temporada 2 — "El precio del poder"',  desc: 'Cada decisión tiene consecuencias. El verde oscurece. Ya no hay vuelta atrás.' },
+    3: { label: 'Temporada 3 — "El cartel"',            desc: 'Dos mundos colisionan. El desierto, la violencia, la química. Colores de arena y sangre seca.' },
+    4: { label: 'Temporada 4 — "Cara a cara"',          desc: 'El enfrentamiento definitivo con Gus Fring. Frialdad industrial, azul metálico, tensión sin pausa.' },
+    5: { label: 'Temporada 5 — "I am the danger"',      desc: 'El final de Walter White. Rojo de peligro, oscuridad total. La transformación completa en Heisenberg.' },
+  };
+
+  function switchSeason(n) {
+    // Update panels
+    document.querySelectorAll('.heis-panel').forEach((p,i) => {
+      p.classList.toggle('active', i+1 === n);
+    });
+    // Update tabs
+    document.querySelectorAll('.heis-tab').forEach(t => {
+      t.classList.toggle('active', parseInt(t.dataset.season) === n);
+    });
+    // Update content
+    document.getElementById('heis-season-label').textContent = seasons[n].label;
+    const desc = document.getElementById('heis-desc');
+    desc.style.opacity = 0;
+    setTimeout(() => {
+      desc.textContent = seasons[n].desc;
+      desc.style.opacity = 1;
+    }, 200);
+  }
+
+  /* ---- Newsletter ---- */
+  function handleNewsletter(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    const input = e.target.querySelector('input');
+    btn.textContent = '✓ Listo!';
+    btn.style.background = '#111';
+    input.value = '';
+    setTimeout(() => { btn.textContent = 'Suscribir'; }, 3000);
+  }
+
+  /* ---- Parallax hero tees (subtle) ---- */
+  const heroTees = document.querySelector('.hero-tees');
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    if (heroTees) {
+      heroTees.style.transform = `translateY(${scrolled * 0.15}px)`;
+    }
+  }, { passive: true });
+
+  /* ---- Nav background on scroll ---- */
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+      nav.style.mixBlendMode = 'normal';
+      nav.style.background = 'rgba(8,8,8,0.92)';
+      nav.style.backdropFilter = 'blur(12px)';
+    } else {
+      nav.style.mixBlendMode = 'difference';
+      nav.style.background = 'transparent';
+      nav.style.backdropFilter = 'none';
+    }
+  }, { passive: true });
+</script>
+</body>
+</html>
